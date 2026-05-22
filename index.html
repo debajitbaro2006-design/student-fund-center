@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Contribution Portal</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 0;
+            padding: 50px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+            background-color: #f4f4f9; 
+            /* Note: For the online link, you will need an online URL for your background, e.g., url('your-uploaded-image.png') */
+        }
+
+        .form-container { 
+            background: rgba(255, 255, 255, 0.96); 
+            padding: 30px; 
+            border-radius: 12px; 
+            max-width: 400px; 
+            width: 100%;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3); 
+        }
+
+        .input-field { 
+            width: 100%; 
+            padding: 10px; 
+            margin: 10px 0 20px 0; 
+            border: 1px solid #ccc; 
+            border-radius: 4px; 
+            box-sizing: border-box; 
+        }
+
+        .gentle-note {
+            font-size: 13px;
+            color: #666;
+            font-style: italic;
+            margin-top: -15px;
+            margin-bottom: 15px;
+            display: block;
+            line-height: 1.4;
+        }
+        
+        .qr-container {
+            display: none; 
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px dashed #28a745;
+            border-radius: 6px;
+            background-color: #f8fff9;
+        }
+
+        .qr-image {
+            width: 200px;
+            height: 200px;
+            object-fit: contain;
+            margin: 10px 0;
+            cursor: pointer;
+        }
+
+        .important-box {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            color: #856404;
+            padding: 12px;
+            margin: 15px 0;
+            text-align: left;
+            border-radius: 4px;
+        }
+
+        .important-box h4 { margin: 0 0 5px 0; font-size: 14px; font-weight: bold; }
+        .important-box ul { margin: 0; padding-left: 18px; font-size: 12.5px; line-height: 1.5; }
+        
+        .pay-btn { 
+            background-color: #28a745; color: white; padding: 12px; width: 100%; 
+            border: none; border-radius: 4px; cursor: pointer; font-size: 16px; font-weight: bold;
+        }
+        .pay-btn:hover { background-color: #218838; }
+
+        .submit-btn {
+            background-color: #007bff; color: white; padding: 12px; width: 100%; 
+            border: none; border-radius: 4px; cursor: pointer; font-size: 16px; font-weight: bold;
+            margin-top: 10px;
+        }
+        .submit-btn:hover { background-color: #0069d9; }
+    </style>
+</head>
+<body>
+
+<div class="form-container">
+    <h2>Student Contribution Portal</h2>
+    
+    <form id="paymentForm" action="https://formspree.io/f/xpqndggv" method="POST" onsubmit="finalSubmit(event)">
+        
+        <label><b>Full Name:</b></label>
+        <input type="text" id="studentName" name="Full Name" class="input-field" placeholder="full name" required>
+
+        <label><b>Roll Number / Student ID:</b></label>
+        <input type="text" id="studentId" name="Student ID" class="input-field" placeholder="0001" required>
+
+        <label><b>Amount to Pay (INR):</b></label>
+        <input type="number" id="paymentAmount" name="Amount Paid" class="input-field" placeholder="Enter amount here" min="1" required>
+        <span class="gentle-note">Please feel free to enter whatever amount you wish to pay or contribute.</span>
+
+        <button type="button" id="proceedBtn" class="pay-btn" onclick="showPaymentSection()">Proceed to Pay</button>
+
+        <div id="qrSection" class="qr-container">
+            <p style="font-size: 16px; color: #28a745; font-weight: bold; margin: 0;">Step 2: Scan QR or Tap to Pay</p>
+            
+            <a id="upiIntentLink" href="#" target="_blank" style="text-decoration: none; display: inline-block;">
+                <img src="my QR.html.jpeg" alt="QR Code" width="200">
+            </a>
+            
+            <p style="font-size: 13px; color: #007bff; font-weight: bold; margin: 5px 0 15px 0;">
+                📱 On Mobile? Tap the QR code image above to open your payment apps!
+            </p>
+            
+            <div class="important-box">
+                <h4>⚠️ Important Instructions:</h4>
+                <ul>
+                    <li><b>If using a phone:</b> Tap the QR code image above to launch payment apps, <i>OR</i> take a screenshot and upload it via gallery.</li>
+                    <li>Do not close or refresh this webpage while transferring.</li>
+                    <li>Copy the <b>12-digit UTR/Ref No.</b> and paste it below.</li>
+                </ul>
+            </div>
+            
+            <hr style="border: 0; border-top: 1px solid #ccc; margin: 15px 0;">
+            
+            <label style="display: block; text-align: left; font-size: 14px; margin-bottom: 5px;"><b>Enter UPI Transaction ID / UTR:</b></label>
+            <input type="text" id="utrNumber" name="UTR Number" class="input-field" placeholder="12-digit UTR number" style="margin-bottom: 10px;">
+            
+            <button type="submit" id="submitBtn" class="submit-btn">Submit Payment Details</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    function showPaymentSection() {
+        const name = document.getElementById('studentName').value;
+        const id = document.getElementById('studentId').value;
+        const amount = document.getElementById('paymentAmount').value;
+
+        if (!name.trim() || !id.trim() || !amount || amount <= 0) {
+            alert("Please provide your Name, Student ID, and a valid Amount before proceeding.");
+            return;
+        }
+
+        const upiId = "7099393742@fam";
+        const merchantName = encodeURIComponent("Student Portal");
+        const upiUrl = `upi://pay?pa=${upiId}&pn=${merchantName}&am=${amount}&cu=INR`;
+        
+        document.getElementById('upiIntentLink').href = upiUrl;
+        document.getElementById('proceedBtn').style.display = 'none';
+        document.getElementById('qrSection').style.display = 'block';
+    }
+
+    function finalSubmit(event) {
+        event.preventDefault(); // Hold the browser redirect
+        
+        const form = document.getElementById('paymentForm');
+        const name = document.getElementById('studentName').value;
+        const amount = document.getElementById('paymentAmount').value;
+        const utr = document.getElementById('utrNumber').value;
+        const submitBtn = document.getElementById('submitBtn');
+
+       // Change the old character check to this simple check:
+if (!utr.trim() || utr.length < 6) {
+    alert("Please enter a valid Transaction ID / UTR from your payment screen.");
+    return;
+}
+
+        submitBtn.innerText = "Submitting Details...";
+        submitBtn.disabled = true;
+
+        // Send data asynchronously to Formspree backend dashboard
+        fetch(form.action, {
+            method: form.method,
+            body: new FormData(form),
+            headers: { 'Accept': 'application/json' }
+        }).then(response => {
+            if (response.ok) {
+                // Transform the UI seamlessly upon database success confirmation
+                const formContainer = document.querySelector('.form-container');
+                formContainer.innerHTML = `
+                    <div style="text-align: center; padding: 10px;">
+                        <div style="font-size: 45px; color: #ffc107; margin-bottom: 10px;">⏳</div>
+                        <h3 style="margin: 0 0 10px 0; color: #333;">Receipt Logs Submitted</h3>
+                        <p style="font-size: 14px; color: #666; line-height: 1.5;">
+                            Thank you, <b>${name}</b>! Your record for <b>₹${amount}</b> is saved.
+                        </p>
+                        <div style="background-color: #fff9e6; border: 1px dashed #ffc107; padding: 12px; margin: 20px 0; border-radius: 6px; text-align: left; font-size: 13px;">
+                            <b>Amount Sent:</b> ₹${amount}<br>
+                            <b>UTR Ref ID:</b> ${utr}<br>
+                            <b>Status:</b> <span style="color: #d39e00; font-weight: bold;">Pending Verification</span>
+                        </div>
+                        <p style="font-size: 12px; color: #999;">The system administrator will mark your record as "PAID" after reconciling bank statements.</p>
+                    </div>
+                `;
+            } else {
+                alert("Something went wrong. Please try again.");
+                submitBtn.innerText = "Submit Payment Details";
+                submitBtn.disabled = false;
+            }
+        }).catch(error => {
+            alert("Connection error. Check your internet link.");
+            submitBtn.innerText = "Submit Payment Details";
+            submitBtn.disabled = false;
+        });
+    }
+</script>
+
+</body>
+</html>
